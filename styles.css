@@ -491,3 +491,14 @@ body.sans-nav .recherche-entete { display: none; }
 .auth .logo-texte.grand { margin: 0 auto 6px; }
 .auth .slogan { color: var(--texte-2); margin: 0 0 6px; }
 .auth h1 { font-size: 1.15rem; margin: 18px 0 0; color: var(--texte-2); font-weight: 600; }
+
+/* ---------- Téléphone : statuts sur 2 lignes de 3, Films/Séries en dessous ---------- */
+@media (max-width: 719px) {
+  .onglets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; overflow: visible; }
+  .onglets > button { display: flex; justify-content: center; align-items: center; padding: 6px 2px; letter-spacing: -.01em;
+    font-size: .76rem; white-space: nowrap; min-width: 0; }
+  .onglets > button small { margin-left: 3px; }
+  .onglets .pastille.onglet { width: 15px; height: 15px; margin-right: 3px; flex: none; }
+  .onglets .types { grid-column: 1 / -1; margin: 2px 0 0; display: flex; }
+  .onglets .types button { flex: 1; justify-content: center; text-align: center; padding: 5px 6px; font-size: .85rem; }
+}
