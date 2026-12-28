@@ -299,7 +299,8 @@ textarea.champ { resize: vertical; }
 .entete .nav { margin-left: auto; }
 body.sans-nav .recherche-entete { display: none; }
 @media (max-width: 719px) {
-  .entete { justify-content: flex-start; gap: 12px; }
+  /* Pas de flou : backdrop-filter ferait se placer la barre du bas (.nav, position fixed) dans l'en-tête */
+  .entete { justify-content: flex-start; gap: 12px; backdrop-filter: none; background: var(--fond); }
   .logo-texte { font-size: 1.3rem; }
   .recherche-entete { max-width: none; }
 }
