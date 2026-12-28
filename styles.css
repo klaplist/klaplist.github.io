@@ -502,3 +502,14 @@ body.sans-nav .recherche-entete { display: none; }
   .onglets .types { grid-column: 1 / -1; margin: 2px 0 0; display: flex; }
   .onglets .types button { flex: 1; justify-content: center; text-align: center; padding: 5px 6px; font-size: .85rem; }
 }
+
+/* ---------- Téléphone : filtres de la liste sur 2 lignes (tri, notes, genres / ciné, vu avec) ---------- */
+@media (max-width: 719px) {
+  .entete-filtres:has(#tri) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; overflow: visible; }
+  .entete-filtres:has(#tri) > * { grid-column: span 2; width: 100%; min-width: 0; font-size: .8rem; padding: 6px 6px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .entete-filtres:has(#tri) > [data-cine], .entete-filtres:has(#tri) > #avec { order: 1; grid-column: span 3; }
+  /* Un seul des deux présent : il prend toute la 2e ligne */
+  .entete-filtres:has(#tri):not(:has(#avec)) > [data-cine], .entete-filtres:has(#tri):not(:has([data-cine])) > #avec { grid-column: 1 / -1; }
+  .entete-filtres:has(#tri) #avec { min-width: 0; }
+}
