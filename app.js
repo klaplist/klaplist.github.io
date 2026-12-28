@@ -224,6 +224,8 @@ function vueListe() {
   const personnes = toutesPersonnes();
   if (f.genre && !genres.includes(f.genre)) f.genre = '';
   if (f.avec && !personnes.includes(f.avec)) f.avec = '';
+  const auCine = S.items.some(i => i.au_cine); // « Vu au ciné » n'apparaît que si la personne s'en sert
+  if (!auCine) f.cine = false;
   const compte = st => S.items.filter(i => st === 'tous' || i.statut === st).length;
   const onglets = ['tous', ...Object.keys(STATUTS)].filter(st => st === 'tous' || st === f.statut || compte(st));
 
@@ -242,7 +244,7 @@ function vueListe() {
   // Les autres filtres vont dans l'en-tête, sur la ligne de la recherche
   const zoneFiltres = $('#entete-filtres');
   zoneFiltres.innerHTML = `
-    <button data-cine class="filtre-bouton ${f.cine ? 'actif' : ''}" aria-pressed="${f.cine}">🎬 Vu au ciné</button>
+    ${auCine ? `<button data-cine class="filtre-bouton ${f.cine ? 'actif' : ''}" aria-pressed="${f.cine}">🎬 Vu au ciné</button>` : ''}
     <select id="tri" aria-label="Tri">${Object.entries(TRIS).map(([k, v]) => `<option value="${k}" ${k === f.tri ? 'selected' : ''}>${v}</option>`).join('')}</select>
     <select id="note" aria-label="Note"><option value="0">Notes</option><option value="coeur" ${f.note === 'coeur' ? 'selected' : ''}>♥ Coups de cœur</option>${[3, 2, 1].map(n => `<option value="${n}" ${String(n) === String(f.note) ? 'selected' : ''}>${'★'.repeat(n)}</option>`).join('')}</select>
     ${personnes.length ? `<select id="avec" aria-label="Vu avec"><option value="">Vu avec</option>${personnes.map(p => `<option ${p === f.avec ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>` : ''}
@@ -255,7 +257,7 @@ function vueListe() {
     sauverFiltres();
   };
   const cine = $('#entete-filtres [data-cine]');
-  cine.onclick = () => { f.cine = !f.cine; cine.classList.toggle('actif', f.cine); cine.setAttribute('aria-pressed', f.cine); maj(); };
+  if (cine) cine.onclick = () => { f.cine = !f.cine; cine.classList.toggle('actif', f.cine); cine.setAttribute('aria-pressed', f.cine); maj(); };
   vue().onclick = e => {
     const b = e.target.closest('button[data-statut], button[data-type]');
     if (!b) return;
@@ -712,7 +714,7 @@ function vueStats() {
       <div class="tuile"><b>${saisons}</b><span>saisons vues</span></div>
       <div class="tuile"><b>${moy}</b><span>note moyenne / ${NOTE_MAX}</span></div>
       <div class="tuile"><b>${coeurs}</b><span>coups de cœur</span></div>
-      <div class="tuile"><b>${I.filter(i => i.au_cine).length}</b><span>vus au cinéma</span></div>
+      ${I.some(i => i.au_cine) ? `<div class="tuile"><b>${I.filter(i => i.au_cine).length}</b><span>vus au cinéma</span></div>` : ''}
       <div class="tuile"><b>${aVoir}</b><span>à voir</span></div>
     </div>
     ${genres.length ? `<section class="bloc"><h2>Genres les plus vus</h2>${barres(genres, 'titre')}</section>` : ''}
