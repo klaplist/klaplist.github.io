@@ -1,11 +1,11 @@
 // Service worker : appli utilisable hors connexion (dernière liste consultée) + affiches en cache.
-const VERSION = 'vt-v7';
+const VERSION = 'vt-v8';
 const IMAGES = 'vt-images';
 const COQUILLE = ['./', 'index.html', 'styles.css', 'app.js', 'config.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(COQUILLE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(COQUILLE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -31,9 +31,10 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Fichiers de l'appli : le réseau d'abord (mises à jour visibles tout de suite), le cache si hors ligne
+  // Fichiers de l'appli : le réseau d'abord, en revérifiant auprès du serveur (sinon le navigateur garde
+  // jusqu'à 10 min l'ancienne version que GitHub Pages autorise à mettre en cache), le cache si hors ligne
   if (url.origin === location.origin || url.hostname === 'cdn.jsdelivr.net') {
-    e.respondWith(fetch(req).then(rep => {
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(rep => {
       if (rep.ok) { const copie = rep.clone(); caches.open(VERSION).then(c => c.put(req, copie)); }
       return rep;
     }).catch(() => caches.match(req, { ignoreSearch: true })));
