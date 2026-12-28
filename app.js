@@ -232,7 +232,7 @@ function vueListe() {
   vue().innerHTML = `
     <div class="barre-liste">
       <div class="onglets">${onglets.map(st =>
-        `<button data-statut="${st}" class="${f.statut === st ? 'actif' : ''}">${st === 'tous' ? '' : `<span class="pastille onglet ${st}">${SYMBOLES[st]}</span>`}${st === 'tous' ? 'Tout' : STATUTS[st]} <small>${compte(st)}</small></button>`).join('')}
+        `<button data-statut="${st}" class="${f.statut === st ? 'actif' : ''}">${st === 'tous' ? '' : `<span class="pastille onglet ${st}">${SYMBOLES[st]}</span>`}${st === 'tous' ? 'Toute ma liste' : STATUTS[st]} <small>${compte(st)}</small></button>`).join('')}
         <div class="segment types">${['tous', 'movie', 'tv'].map(t =>
           `<button data-type="${t}" class="${f.type === t ? 'actif' : ''}">${t === 'tous' ? 'Films & séries' : TYPES[t] + 's'}</button>`).join('')}</div>
       </div>
