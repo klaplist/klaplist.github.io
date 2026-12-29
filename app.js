@@ -249,6 +249,8 @@ function vueListe() {
   // Les autres filtres vont dans l'en-tête, sur la ligne de la recherche.
   // Sur téléphone, ils sont rangés dans un panneau qu'ouvre le bouton « Filtres » (voir styles.css).
   const zoneFiltres = $('#entete-filtres');
+  // Sur PC, le tri par défaut (A → Z) affiche « Trier par » ; sur téléphone, le panneau a déjà cette étiquette
+  const triPc = !matchMedia('(max-width: 719px)').matches;
   zoneFiltres.innerHTML = `
     <button id="btn-filtres" class="btn-filtres" aria-label="Filtres" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><b id="nb-filtres" hidden></b></button>
@@ -256,7 +258,7 @@ function vueListe() {
     <div class="panneau-filtres" role="dialog" aria-label="Filtres">
       <div class="panneau-tete"><b>Filtres</b><button class="fermer-filtres" aria-label="Fermer">✕</button></div>
       ${auCine ? `<button data-cine class="filtre-bouton ${f.cine ? 'actif' : ''}" aria-pressed="${f.cine}">🎬 Vu au ciné</button>` : ''}
-      <label class="ligne-filtre"><span>Trier par</span><select id="tri" aria-label="Tri">${Object.entries(TRIS).map(([k, v]) => `<option value="${k}" ${k === f.tri ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+      <label class="ligne-filtre"><span>Trier par</span><select id="tri" aria-label="Tri">${triPc ? `<option value="" hidden ${f.tri === 'titre' ? 'selected' : ''}>Trier par</option>` : ''}${Object.entries(TRIS).map(([k, v]) => `<option value="${k}" ${k === f.tri && !(triPc && k === 'titre') ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
       ${personnes.length ? `<label class="ligne-filtre"><span>Vu avec</span><select id="avec" aria-label="Vu avec"><option value="">Vu avec</option>${personnes.map(p => `<option ${p === f.avec ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label>` : ''}
       <label class="ligne-filtre"><span>Genre</span><select id="genre" aria-label="Genre"><option value="">Tous genres</option>${genres.map(g => `<option value="${esc(g)}" ${g === f.genre ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select></label>
       <div class="panneau-pied"><button class="btn" id="effacer-filtres">Tout effacer</button><button class="btn primaire fermer-filtres" id="voir-filtres"></button></div>
@@ -284,7 +286,7 @@ function vueListe() {
     $$(`button[data-${b.dataset.statut ? 'statut' : 'type'}]`).forEach(x => x.classList.toggle('actif', x === b));
     maj();
   };
-  for (const id of ['genre', 'avec', 'tri']) if ($('#' + id)) $('#' + id).onchange = e => { f[id] = e.target.value; maj(); };
+  for (const id of ['genre', 'avec', 'tri']) if ($('#' + id)) $('#' + id).onchange = e => { f[id] = e.target.value || (id === 'tri' ? 'titre' : ''); maj(); };
   maj();
 }
 
