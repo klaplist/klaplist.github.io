@@ -503,15 +503,29 @@ body.sans-nav .recherche-entete { display: none; }
   .onglets .types button { flex: 1; justify-content: center; text-align: center; padding: 5px 6px; font-size: .85rem; }
 }
 
-/* ---------- Téléphone : filtres de la liste sur 2 lignes (tri, genres / ciné, vu avec) ---------- */
+/* ---------- Filtres de la liste : en ligne sur PC, dans un panneau sur téléphone ---------- */
+.panneau-filtres, .ligne-filtre { display: contents; }
+.ligne-filtre > span, .panneau-tete, .panneau-pied, .btn-filtres, .voile-filtres { display: none; }
 @media (max-width: 719px) {
-  .entete-filtres:has(#tri) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; overflow: visible; }
-  .entete-filtres:has(#tri) > * { grid-column: span 3; width: 100%; min-width: 0; font-size: .8rem; padding: 6px 6px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .entete-filtres:has(#tri) > [data-cine], .entete-filtres:has(#tri) > #avec { order: 1; grid-column: span 3; }
-  /* Un seul des deux présent : il prend toute la 2e ligne */
-  .entete-filtres:has(#tri):not(:has(#avec)) > [data-cine], .entete-filtres:has(#tri):not(:has([data-cine])) > #avec { grid-column: 1 / -1; }
-  .entete-filtres:has(#tri) #avec { min-width: 0; }
+  .entete-filtres:has(#btn-filtres) { order: 0; width: auto; flex: none; overflow: visible; }
+  .recherche-entete { min-width: 0; }
+  .btn-filtres { display: grid; place-items: center; position: relative; width: 40px; height: 40px; flex: none;
+    border-radius: 50%; border: 1px solid var(--bord); background: var(--surface); color: var(--texte); }
+  .btn-filtres svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  .btn-filtres b { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
+    background: var(--accent); color: #111; font-size: .7rem; line-height: 18px; text-align: center; }
+  .btn-filtres b[hidden] { display: none; }
+  body.filtres-ouverts .voile-filtres { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .55); }
+  .panneau-filtres { display: none; }
+  body.filtres-ouverts .panneau-filtres { display: grid; gap: 12px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 41;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); background: var(--surface);
+    border-radius: 18px 18px 0 0; border-top: 1px solid var(--bord); box-shadow: 0 -8px 30px rgba(0, 0, 0, .4); }
+  .panneau-tete { display: flex; align-items: center; justify-content: space-between; font-size: 1.05rem; }
+  .panneau-tete button { border: 0; background: none; color: var(--texte-2); font-size: 1.2rem; padding: 4px 8px; }
+  .ligne-filtre { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 10px; }
+  .ligne-filtre > span { display: block; color: var(--texte-2); font-size: .9rem; }
+  .panneau-filtres select, .panneau-filtres .filtre-bouton { width: 100%; font-size: .95rem; padding: 9px 10px; }
+  .panneau-pied { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 4px; }
 }
 
 /* « Ma liste » : seulement dans la barre du bas du téléphone (sur PC, le logo ramène à la liste) */

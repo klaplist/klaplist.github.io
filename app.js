@@ -246,17 +246,32 @@ function vueListe() {
     <div class="grille" id="grille"></div>
     <a class="fab" href="#/ajouter" aria-label="Ajouter un titre">+</a>`;
 
-  // Les autres filtres vont dans l'en-tête, sur la ligne de la recherche
+  // Les autres filtres vont dans l'en-tête, sur la ligne de la recherche.
+  // Sur téléphone, ils sont rangés dans un panneau qu'ouvre le bouton « Filtres » (voir styles.css).
   const zoneFiltres = $('#entete-filtres');
   zoneFiltres.innerHTML = `
-    ${auCine ? `<button data-cine class="filtre-bouton ${f.cine ? 'actif' : ''}" aria-pressed="${f.cine}">🎬 Vu au ciné</button>` : ''}
-    <select id="tri" aria-label="Tri">${Object.entries(TRIS).map(([k, v]) => `<option value="${k}" ${k === f.tri ? 'selected' : ''}>${v}</option>`).join('')}</select>
-    ${personnes.length ? `<select id="avec" aria-label="Vu avec"><option value="">Vu avec</option>${personnes.map(p => `<option ${p === f.avec ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>` : ''}
-    <select id="genre" aria-label="Genre"><option value="">Tous genres</option>${genres.map(g => `<option value="${esc(g)}" ${g === f.genre ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>`;
+    <button id="btn-filtres" class="btn-filtres" aria-label="Filtres" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><b id="nb-filtres" hidden></b></button>
+    <div class="voile-filtres"></div>
+    <div class="panneau-filtres" role="dialog" aria-label="Filtres">
+      <div class="panneau-tete"><b>Filtres</b><button class="fermer-filtres" aria-label="Fermer">✕</button></div>
+      ${auCine ? `<button data-cine class="filtre-bouton ${f.cine ? 'actif' : ''}" aria-pressed="${f.cine}">🎬 Vu au ciné</button>` : ''}
+      <label class="ligne-filtre"><span>Trier par</span><select id="tri" aria-label="Tri">${Object.entries(TRIS).map(([k, v]) => `<option value="${k}" ${k === f.tri ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+      ${personnes.length ? `<label class="ligne-filtre"><span>Vu avec</span><select id="avec" aria-label="Vu avec"><option value="">Vu avec</option>${personnes.map(p => `<option ${p === f.avec ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label>` : ''}
+      <label class="ligne-filtre"><span>Genre</span><select id="genre" aria-label="Genre"><option value="">Tous genres</option>${genres.map(g => `<option value="${esc(g)}" ${g === f.genre ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select></label>
+      <div class="panneau-pied"><button class="btn" id="effacer-filtres">Tout effacer</button><button class="btn primaire fermer-filtres" id="voir-filtres"></button></div>
+    </div>`;
+  const ouvrirFiltres = oui => { document.body.classList.toggle('filtres-ouverts', oui); $('#btn-filtres').setAttribute('aria-expanded', oui); };
+  $('#btn-filtres').onclick = () => ouvrirFiltres(!document.body.classList.contains('filtres-ouverts'));
+  $$('.fermer-filtres, .voile-filtres').forEach(x => x.onclick = () => ouvrirFiltres(false));
+  $('#effacer-filtres').onclick = () => { Object.assign(f, { genre: '', avec: '', cine: false, tri: 'titre' }); ouvrirFiltres(false); vueListe(); };
 
   const maj = () => {
     const r = filtrer();
     $('#compte').textContent = pluriel(r.length, 'titre');
+    $('#voir-filtres').textContent = 'Voir ' + pluriel(r.length, 'titre');
+    const nb = [f.genre, f.avec, f.cine, f.tri !== 'titre'].filter(Boolean).length; // pastille sur le bouton Filtres
+    $('#nb-filtres').hidden = !nb; $('#nb-filtres').textContent = nb;
     $('#grille').innerHTML = r.map(carte).join('') || '<p class="vide">Aucun titre ne correspond à ces filtres.</p>';
     sauverFiltres();
   };
@@ -983,6 +998,7 @@ function route() {
   vue().onclick = null;
   $('#entete-filtres').innerHTML = ''; // chaque page remet ses propres filtres
   $('#entete-filtres').onclick = null;
+  document.body.classList.remove('filtres-ouverts');
   S.jeton = null;
   S.chercher = null;
   if (!['rechercher', 'ajouter', 'titre'].includes(page)) { S.dec.q = ''; $('#recherche').value = ''; }
