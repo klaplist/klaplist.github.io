@@ -20,7 +20,7 @@ const GENRES_REGROUPES = {
 };
 const genresDe = i => [...new Set((i.genres || []).map(g => GENRES_REGROUPES[g] || g))];
 const TYPES = { movie: 'Film', tv: 'Série' };
-const TRIS = { titre: 'Titre A → Z', modif: 'Modifié récemment' };
+const TRIS = { titre: 'Titre A → Z', modif: 'Modifié récemment', note: 'Meilleures notes' };
 // Date de dernière modification ; à défaut (avant migration_modifie_le.sql), la plus récente entre l'ajout et « vu le »
 const modifieLe = i => i.modifie_le || [i.ajoute_le, i.date_vue].filter(Boolean).sort().pop() || '';
 
@@ -210,6 +210,8 @@ function filtrer() {
   const cmp = {
     modif: (a, b) => modifieLe(b).localeCompare(modifieLe(a)),
     titre: (a, b) => a.titre.localeCompare(b.titre, 'fr', { sensitivity: 'base' }),
+    // Coups de cœur d'abord, puis 3, 2, 1 étoile, puis sans note ; à égalité, par titre
+    note: (a, b) => (b.coup_de_coeur - a.coup_de_coeur) || ((b.note || 0) - (a.note || 0)) || a.titre.localeCompare(b.titre, 'fr', { sensitivity: 'base' }),
   }[f.tri] || (() => 0);
   return r.sort(cmp);
 }
