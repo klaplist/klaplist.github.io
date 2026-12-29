@@ -226,7 +226,7 @@ function vueListe() {
       <ol class="etapes">
         <li>Appuie sur le bouton ci-dessous et cherche un film ou une série.</li>
         <li>Sélectionne <b>Je l'ai vu</b>, <b>À voir</b> ou <b>En cours</b> (pour les séries).</li>
-        <li>Si tu le souhaites, attribue une note de 1 à 3 étoiles ou un ♥ pour tes coups de cœur.</li>
+        <li>Si tu le souhaites, attribue une note de 1 à 3 étoiles ou un ♥ pour tes favoris.</li>
       </ol>
       <a class="btn primaire" href="#/ajouter">Ajoute ton premier film ou ta première série</a></div>
       <a class="fab" href="#/ajouter" aria-label="Ajouter un titre">+</a>`;
