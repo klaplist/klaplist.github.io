@@ -20,7 +20,9 @@ const GENRES_REGROUPES = {
 };
 const genresDe = i => [...new Set((i.genres || []).map(g => GENRES_REGROUPES[g] || g))];
 const TYPES = { movie: 'Film', tv: 'Série' };
-const TRIS = { titre: 'Titre A → Z', ajout: 'Ajout récent', vu: 'Vu récemment' };
+const TRIS = { titre: 'Titre A → Z', modif: 'Modifié récemment' };
+// Date de dernière modification ; à défaut (avant migration_modifie_le.sql), la plus récente entre l'ajout et « vu le »
+const modifieLe = i => i.modifie_le || [i.ajoute_le, i.date_vue].filter(Boolean).sort().pop() || '';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -87,7 +89,9 @@ const DB = {
     }
     const faits = [];
     for (let i = 0; i < lignes.length; i += 500) {
-      const lot = lignes.slice(i, i + 500).map(l => ({ ...l, user_id: S.user.id }));
+      // modifie_le n'est envoyé que si la base a la colonne (migration_modifie_le.sql)
+      const sansModif = S.items.length && !S.items.some(x => 'modifie_le' in x);
+      const lot = lignes.slice(i, i + 500).map(({ modifie_le, ...l }) => ({ ...l, ...(sansModif || !modifie_le ? {} : { modifie_le }), user_id: S.user.id }));
       const { data, error } = await sb.from('titres').upsert(lot, { onConflict: 'user_id,type,tmdb_id' }).select();
       if (error) throw error;
       faits.push(...data);
@@ -204,8 +208,7 @@ function filtrer() {
     (!f.avec || (i.vu_avec || []).includes(f.avec)) &&
     (!f.cine || i.au_cine));
   const cmp = {
-    ajout: (a, b) => (b.ajoute_le || '').localeCompare(a.ajoute_le || ''),
-    vu: (a, b) => (b.date_vue || '').localeCompare(a.date_vue || ''),
+    modif: (a, b) => modifieLe(b).localeCompare(modifieLe(a)),
     titre: (a, b) => a.titre.localeCompare(b.titre, 'fr', { sensitivity: 'base' }),
   }[f.tri] || (() => 0);
   return r.sort(cmp);
@@ -545,6 +548,7 @@ function panneauAvis(type, id, d) {
     const deja = trouver(type, id);
     if (deja) tmdbInfos.titre = deja.titre; // on garde le titre de ma liste (la base exige un titre)
     const ligne = { ...tmdbInfos, ...modifs, type, tmdb_id: id };
+    ligne.modifie_le = new Date().toISOString();
     $('#etat-save') && ($('#etat-save').textContent = 'Enregistrement…');
     try {
       majItems(await DB.enregistrer([ligne]));
@@ -826,7 +830,7 @@ async function lignesMyflix(texte, progres) {
   const [entete, ...rows] = lireCsv(texte);
   const col = nom => entete.findIndex(h => norm(h).startsWith(norm(nom)));
   const C_ = { titre: col('Titre'), type: col('Type'), annee: col('Année'), statut: col('Statut'), note: col('Note'), coeur: col('Coup de'),
-    saison: col('Saison'), episode: col('Épisode'), vu: col('Vu le'), genres: col('Genres'), notes: col('Notes'), ajout: col('Ajouté'), tmdb: col('Fiche TMDB') };
+    saison: col('Saison'), episode: col('Épisode'), vu: col('Vu le'), genres: col('Genres'), notes: col('Notes'), ajout: col('Ajouté'), modif: col('Modifié'), tmdb: col('Fiche TMDB') };
   if (C_.tmdb < 0 || C_.statut < 0) throw new Error('ce fichier ne ressemble pas à un export MyfliX');
   const statuts = { 'vu': 'vu', 'en cours': 'en_cours', 'update': 'a_jour', 'a voir': 'a_voir', 'abandonne': 'abandonne' };
 
@@ -843,7 +847,7 @@ async function lignesMyflix(texte, progres) {
     if (!m) return null;
     const type = m[1], saison = parseInt(r[C_.saison]) || null, statut = statuts[norm(r[C_.statut])] || 'vu';
     const note = parseInt(r[C_.note]);
-    const vu = dateFr(r[C_.vu]), ajout = dateFr(r[C_.ajout]);
+    const vu = dateFr(r[C_.vu]), ajout = dateFr(r[C_.ajout]), modif = dateFr(r[C_.modif]);
     let saisons_vues = [];
     if (type === 'tv' && saison) {
       const jusqua = statut === 'en_cours' ? saison - 1 : statut === 'a_voir' ? 0 : saison;
@@ -857,6 +861,7 @@ async function lignesMyflix(texte, progres) {
       coup_de_coeur: norm(r[C_.coeur]) === 'oui',
       saison: type === 'tv' ? saison : null, episode: type === 'tv' ? parseInt(r[C_.episode]) || null : null,
       saisons_vues, date_vue: vu ? vu.j : null,
+      ...(modif ? { modifie_le: new Date(`${modif.j}T${modif.h}:00`).toISOString() } : {}),
       ajoute_le: (ajout ? new Date(`${ajout.j}T${ajout.h}:00`) : new Date()).toISOString(),
       ...((o) => ({ ...o, vu_avec: o.vu_avec.filter(p => !moi.includes(norm(p))) }))(separerNotes(r[C_.notes], new Set([...frequents, ...[...compte.keys()].filter(t => moi.includes(norm(t)))]))),
     };
