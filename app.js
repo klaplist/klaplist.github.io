@@ -225,7 +225,7 @@ function vueListe() {
       <p>KlapList, garde le fil de tes films et séries.</p>
       <ol class="etapes">
         <li>Appuie sur le bouton ci-dessous et cherche un film ou une série.</li>
-        <li>Choisis <b>Je l'ai vu</b> ou <b>À voir</b> (et pour une série, <b>En cours</b>).</li>
+        <li>Sélectionne <b>Je l'ai vu</b>, <b>À voir</b> ou <b>En cours</b> (pour les séries).</li>
         <li>Si tu le souhaites, attribue une note de 1 à 3 étoiles ou un ♥ pour tes coups de cœur.</li>
       </ol>
       <a class="btn primaire" href="#/ajouter">Ajoute ton premier film ou ta première série</a></div>

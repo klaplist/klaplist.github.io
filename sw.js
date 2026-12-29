@@ -1,5 +1,5 @@
 // Service worker : appli utilisable hors connexion (dernière liste consultée) + affiches en cache.
-const VERSION = 'vt-v25';
+const VERSION = 'vt-v26';
 const IMAGES = 'vt-images';
 const COQUILLE = ['./', 'index.html', 'styles.css', 'app.js', 'config.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'];
