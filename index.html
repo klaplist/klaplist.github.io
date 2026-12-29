@@ -24,7 +24,11 @@
     <a class="logo" href="#/liste" aria-label="Accueil : toute ma liste">
       <span class="logo-texte">Klap<i class="play" aria-hidden="true"></i><b>List</b></span>
     </a>
-    <input id="recherche" class="champ recherche-entete" type="search" placeholder="Rechercher un film, une série…" autocomplete="off" enterkeyhint="search" aria-label="Rechercher un film ou une série">
+    <div class="recherche-boite">
+      <input id="recherche" class="champ recherche-entete" type="search" placeholder="Rechercher un film, une série…" autocomplete="off" enterkeyhint="search" aria-label="Rechercher un film ou une série">
+      <button id="btn-micro" class="btn-micro" type="button" aria-label="Recherche vocale" hidden>
+        <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    </div>
     <div id="entete-filtres" class="filtres entete-filtres"></div>
     <nav class="nav">
       <a href="#/liste" data-page="liste" class="nav-liste">

@@ -1025,6 +1025,37 @@ function route() {
   restaurerDefilement();
 }
 
+// Recherche vocale (reconnaissance vocale du navigateur : Chrome Android, Safari iPhone…)
+function activerMicro(rech) {
+  const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const btn = $('#btn-micro');
+  if (!Reco) return;
+  btn.hidden = false;
+  btn.parentElement.classList.add('avec-micro');
+  const indication = rech.placeholder;
+  let reco = null;
+  const fin = () => { reco = null; btn.classList.remove('ecoute'); rech.placeholder = indication; };
+  btn.onclick = () => {
+    if (reco) { reco.stop(); return; }
+    reco = new Reco();
+    reco.lang = 'fr-FR';
+    reco.interimResults = true;
+    reco.onresult = e => {
+      rech.value = Array.from(e.results, r => r[0].transcript).join('').trim();
+      rech.dispatchEvent(new Event('input'));
+    };
+    reco.onerror = e => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Autorise le micro pour KlapList dans les réglages du téléphone.', true);
+      else if (e.error === 'no-speech') toast("Je n'ai rien entendu, réessaie.");
+      else if (e.error !== 'aborted') toast('Recherche vocale impossible (' + e.error + ').', true);
+    };
+    reco.onend = fin;
+    btn.classList.add('ecoute');
+    rech.placeholder = "Je t'écoute…";
+    try { reco.start(); } catch (e) { fin(); }
+  };
+}
+
 async function demarrer() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   window.addEventListener('hashchange', route);
@@ -1037,6 +1068,7 @@ async function demarrer() {
     S.dec.q = rech.value;
     if (!location.hash.startsWith('#/rechercher')) location.hash = '#/rechercher'; else S.chercher?.();
   });
+  activerMicro(rech);
   // Le logo ramène à l'accueil, onglet « Tout »
   $('.logo').addEventListener('click', () => {
     Object.assign(S.f, { statut: 'tous', type: 'tous', genre: '', note: 0, avec: '', cine: false, tri: 'titre' });
