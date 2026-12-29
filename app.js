@@ -20,7 +20,7 @@ const GENRES_REGROUPES = {
 };
 const genresDe = i => [...new Set((i.genres || []).map(g => GENRES_REGROUPES[g] || g))];
 const TYPES = { movie: 'Film', tv: 'Série' };
-const TRIS = { titre: 'Titre A → Z', modif: 'Modifié récemment', note: 'Meilleures notes' };
+const TRIS = { titre: 'Titre A → Z', modif: 'Modifié récemment', note: 'Mieux noté' };
 // Date de dernière modification ; à défaut (avant migration_modifie_le.sql), la plus récente entre l'ajout et « vu le »
 const modifieLe = i => i.modifie_le || [i.ajoute_le, i.date_vue].filter(Boolean).sort().pop() || '';
 
