@@ -5,7 +5,7 @@
 const C = window.CONFIG || {};
 const LANG = 'fr-FR', REGION = 'FR';
 const IMG = 'https://image.tmdb.org/t/p/';
-const STATUTS = { vu: 'Vu', en_cours: 'En cours', a_jour: 'Update', a_voir: 'À voir', abandonne: 'Abandonné' };
+const STATUTS = { vu: 'Vu', en_cours: 'En cours', a_jour: 'Nouvelle saison', a_voir: 'À voir', abandonne: 'Abandonné' };
 const STATUTS_SERIE = ['en_cours', 'a_jour']; // n'existent que pour les séries
 const SYMBOLES = { vu: '✓', en_cours: '▶', a_jour: '<b class="exclam">!</b>', a_voir: '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" fill="currentColor"/></svg>', abandonne: '✕' };
 const NOTE_MAX = 3;
