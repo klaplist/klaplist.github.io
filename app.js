@@ -219,10 +219,17 @@ function filtrer() {
 function vueListe() {
   const f = S.f;
   if (!S.items.length) {
+    const pseudo = S.user?.user_metadata?.pseudo;
     vue().innerHTML = `<div class="vide-grand">
-      <h1>Ta liste est vide</h1>
-      <p>Cherche un film ou une série, puis indique si tu l'as vu ou si tu veux le voir.</p>
-      <a class="btn primaire" href="#/ajouter">Ajouter mon premier titre</a></div>`;
+      <h1>Bienvenue${pseudo ? ' ' + esc(pseudo) : ''} !</h1>
+      <p>KlapList garde la liste des films et séries que tu as vus, que tu regardes en ce moment ou que tu veux voir.</p>
+      <ol class="etapes">
+        <li>Appuie sur le bouton ci-dessous et cherche un film ou une série.</li>
+        <li>Choisis <b>Je l'ai vu</b>, <b>En cours</b> ou <b>À voir</b>.</li>
+        <li>Si tu veux, donne ta note : de 1 à 3 étoiles, ou ♥ pour un coup de cœur.</li>
+      </ol>
+      <a class="btn primaire" href="#/ajouter">Ajoute ton premier film ou ta première série</a></div>
+      <a class="fab" href="#/ajouter" aria-label="Ajouter un titre">+</a>`;
     return;
   }
   const genres = [...new Set(S.items.flatMap(genresDe))].sort((a, b) => a.localeCompare(b, 'fr'));
@@ -259,7 +266,7 @@ function vueListe() {
       <div class="panneau-tete"><b>Filtres</b><button class="fermer-filtres" aria-label="Fermer">✕</button></div>
       ${auCine ? `<button data-cine class="filtre-bouton ${f.cine ? 'actif' : ''}" aria-pressed="${f.cine}">🎬 Vu au ciné</button>` : ''}
       <label class="ligne-filtre"><span>Trier par</span><select id="tri" aria-label="Tri">${triPc ? `<option value="" hidden ${f.tri === 'titre' ? 'selected' : ''}>Trier par</option>` : ''}${Object.entries(TRIS).map(([k, v]) => `<option value="${k}" ${k === f.tri && !(triPc && k === 'titre') ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
-      ${personnes.length ? `<label class="ligne-filtre"><span>Vu avec</span><select id="avec" aria-label="Vu avec"><option value="">Vu avec</option>${personnes.map(p => `<option ${p === f.avec ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label>` : ''}
+      ${personnes.length ? `<label class="ligne-filtre"><span>Vu avec</span><select id="avec" aria-label="Vu avec"><option value="">${triPc ? 'Vu avec' : 'Tout le monde'}</option>${personnes.map(p => `<option ${p === f.avec ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label>` : ''}
       <label class="ligne-filtre"><span>Genre</span><select id="genre" aria-label="Genre"><option value="">Tous genres</option>${genres.map(g => `<option value="${esc(g)}" ${g === f.genre ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select></label>
       <div class="panneau-pied"><button class="btn" id="effacer-filtres">Tout effacer</button><button class="btn primaire fermer-filtres" id="voir-filtres"></button></div>
     </div>`;
