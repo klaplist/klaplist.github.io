@@ -513,3 +513,6 @@ body.sans-nav .recherche-entete { display: none; }
   .entete-filtres:has(#tri):not(:has(#avec)) > [data-cine], .entete-filtres:has(#tri):not(:has([data-cine])) > #avec { grid-column: 1 / -1; }
   .entete-filtres:has(#tri) #avec { min-width: 0; }
 }
+
+/* « Ma liste » : seulement dans la barre du bas du téléphone (sur PC, le logo ramène à la liste) */
+@media (min-width: 720px) { .nav .nav-liste { display: none; } }
