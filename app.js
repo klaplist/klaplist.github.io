@@ -222,7 +222,7 @@ function vueListe() {
     const pseudo = S.user?.user_metadata?.pseudo;
     vue().innerHTML = `<div class="vide-grand">
       <h1>Bienvenue${pseudo ? ' ' + esc(pseudo) : ''} !</h1>
-      <p>KlapList garde la liste des films et séries que tu as vus, que tu regardes en ce moment ou que tu veux voir.</p>
+      <p>KlapList, garde le fil de tes films et séries.</p>
       <ol class="etapes">
         <li>Appuie sur le bouton ci-dessous et cherche un film ou une série.</li>
         <li>Choisis <b>Je l'ai vu</b>, <b>En cours</b> ou <b>À voir</b>.</li>
@@ -915,7 +915,7 @@ function ecranConnexion(mode = 'login') {
   const titres = { login: 'Connexion', register: 'Créer un compte', forgot: 'Mot de passe oublié', reset: 'Nouveau mot de passe' };
   vue().innerHTML = `<div class="auth">
     <div class="logo-texte grand" aria-label="KlapList">Klap<i class="play" aria-hidden="true"></i><b>List</b></div>
-    <p class="slogan">Tous mes films et séries, vus et à voir</p>
+    <p class="slogan">Garde le fil de tes films et séries</p>
     <h1>${titres[mode]}</h1>
     <form id="f-auth">
       ${mode === 'register' ? '<input class="champ" name="pseudo" placeholder="Pseudo" required autocomplete="nickname">' : ''}
