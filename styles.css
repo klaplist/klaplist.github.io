@@ -530,3 +530,12 @@ body.sans-nav .recherche-entete { display: none; }
 
 /* « Ma liste » : seulement dans la barre du bas du téléphone (sur PC, le logo ramène à la liste) */
 @media (min-width: 720px) { .nav .nav-liste { display: none; } }
+
+/* ---------- Téléphone : Sorties sur 2 lignes (mois / films-séries + streaming-cinéma) ---------- */
+@media (max-width: 719px) {
+  .entete-filtres:has([data-mois]) { display: grid; grid-template-columns: 1fr 1.4fr; gap: 6px; overflow: visible; }
+  .entete-filtres:has([data-mois]) .segment { display: flex; min-width: 0; }
+  .entete-filtres:has([data-mois]) .segment:first-child { grid-column: 1 / -1; }
+  .entete-filtres:has([data-mois]) .segment:nth-child(2):last-child { grid-column: 1 / -1; }
+  .entete-filtres:has([data-mois]) .segment button { flex: 1; padding: 5px 4px; font-size: .8rem; text-align: center; }
+}
