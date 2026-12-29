@@ -54,7 +54,7 @@ const S = {
   user: null,
   items: [],
   recup: false, // écran « nouveau mot de passe » ouvert
-  f: Object.assign({ statut: 'tous', type: 'tous', genre: '', note: 0, avec: '', cine: false, tri: 'titre', q: '' }, lire('vt_filtres', {}), { statut: 'tous', tri: 'titre' }), // l'accueil s'ouvre toujours sur « Tout », de A à Z
+  f: Object.assign({ statut: 'tous', type: 'tous', genre: '', note: 0, avec: '', cine: false, tri: 'titre', q: '' }, lire('vt_filtres', {}), { statut: 'tous', tri: 'titre', note: 0 }), // l'accueil s'ouvre toujours sur « Tout », de A à Z
   dec: { type: 'movie', source: 'tendances', page: 1, res: [], fini: false, q: '' },
   fournisseurs: {},
   jeton: null,
@@ -251,7 +251,6 @@ function vueListe() {
   zoneFiltres.innerHTML = `
     ${auCine ? `<button data-cine class="filtre-bouton ${f.cine ? 'actif' : ''}" aria-pressed="${f.cine}">🎬 Vu au ciné</button>` : ''}
     <select id="tri" aria-label="Tri">${Object.entries(TRIS).map(([k, v]) => `<option value="${k}" ${k === f.tri ? 'selected' : ''}>${v}</option>`).join('')}</select>
-    <select id="note" aria-label="Note"><option value="0">Notes</option><option value="coeur" ${f.note === 'coeur' ? 'selected' : ''}>♥ Coups de cœur</option>${[3, 2, 1].map(n => `<option value="${n}" ${String(n) === String(f.note) ? 'selected' : ''}>${'★'.repeat(n)}</option>`).join('')}</select>
     ${personnes.length ? `<select id="avec" aria-label="Vu avec"><option value="">Vu avec</option>${personnes.map(p => `<option ${p === f.avec ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>` : ''}
     <select id="genre" aria-label="Genre"><option value="">Tous genres</option>${genres.map(g => `<option value="${esc(g)}" ${g === f.genre ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>`;
 
@@ -270,7 +269,7 @@ function vueListe() {
     $$(`button[data-${b.dataset.statut ? 'statut' : 'type'}]`).forEach(x => x.classList.toggle('actif', x === b));
     maj();
   };
-  for (const id of ['genre', 'note', 'avec', 'tri']) if ($('#' + id)) $('#' + id).onchange = e => { f[id] = e.target.value; maj(); };
+  for (const id of ['genre', 'avec', 'tri']) if ($('#' + id)) $('#' + id).onchange = e => { f[id] = e.target.value; maj(); };
   maj();
 }
 
