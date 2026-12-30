@@ -550,7 +550,7 @@ body.sans-nav .recherche-boite { display: none; }
   .entete-filtres:has([data-mois]) .segment button { flex: 1; padding: 5px 4px; font-size: .8rem; text-align: center; }
 }
 
-/* Sorties : bandeau « Saison N » en bas de l'affiche (nouvelle saison d'une série vue) */
+/* Bandeau « Saison N » en bas de l'affiche (nouvelle saison d'une série vue) : liste, Sorties, Tendances */
 .bandeau-saison {
   position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 6px;
   background: var(--a-jour); color: #160a2e; font-size: .8rem; font-weight: 800; line-height: 1.2; text-align: center;

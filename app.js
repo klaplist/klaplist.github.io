@@ -171,15 +171,23 @@ function progression(i) {
   const derniere = Math.max(0, ...(i.saisons_vues || []), i.saison || 0);
   return derniere ? `S${derniere}` : '';
 }
+// « Nouvelle saison » : bandeau avec la prochaine saison à regarder, à la place du rond « ! »
+function bandeauCarte(i) {
+  if (i.bandeau) return i.bandeau; // page Sorties
+  if (i.statut !== 'a_jour') return '';
+  const derniere = Math.max(0, ...(i.saisons_vues || []));
+  return derniere ? `Saison ${derniere + 1}` : 'Nouvelle saison';
+}
 function carte(i) {
+  const bandeau = bandeauCarte(i);
   return `<a class="carte" href="#/titre/${i.type}/${i.tmdb_id}">
     <div class="affiche">
       ${i.affiche ? `<img loading="lazy" src="${IMG}w342${i.affiche}" alt="">` : `<div class="sans-affiche">${esc(i.titre)}</div>`}
       <span class="badge-type ${i.type}">${TYPES[i.type]}</span>
-      ${i.statut ? `<span class="pastille ${i.statut}">${SYMBOLES[i.statut]}<span class="sr">${STATUTS[i.statut]}</span></span>` : ''}
+      ${i.statut && i.statut !== 'a_jour' ? `<span class="pastille ${i.statut}">${SYMBOLES[i.statut]}<span class="sr">${STATUTS[i.statut]}</span></span>` : ''}
       ${i.coup_de_coeur ? '<span class="note-affiche coeur-affiche" title="Coup de cœur">♥</span>'
         : i.note ? `<span class="note-affiche etoiles-mini note-${i.note}" title="${i.note} sur ${NOTE_MAX}">${'★'.repeat(i.note)}</span>` : ''}
-      ${i.bandeau ? `<span class="bandeau-saison">${esc(i.bandeau)}</span>` : ''}
+      ${bandeau ? `<span class="bandeau-saison">${i.statut === 'a_jour' ? '<span class="sr">Nouvelle saison : </span>' : ''}${esc(bandeau)}</span>` : ''}
     </div>
     <div class="carte-txt">
       <div class="carte-titre">${esc(i.titre)}</div>
