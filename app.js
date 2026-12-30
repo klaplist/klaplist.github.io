@@ -179,6 +179,7 @@ function carte(i) {
       ${i.statut ? `<span class="pastille ${i.statut}">${SYMBOLES[i.statut]}<span class="sr">${STATUTS[i.statut]}</span></span>` : ''}
       ${i.coup_de_coeur ? '<span class="note-affiche coeur-affiche" title="Coup de cœur">♥</span>'
         : i.note ? `<span class="note-affiche etoiles-mini note-${i.note}" title="${i.note} sur ${NOTE_MAX}">${'★'.repeat(i.note)}</span>` : ''}
+      ${i.bandeau ? `<span class="bandeau-saison">${esc(i.bandeau)}</span>` : ''}
     </div>
     <div class="carte-txt">
       <div class="carte-titre">${esc(i.titre)}</div>
@@ -414,10 +415,19 @@ function bornesMois(decalage) {
   return { debut: isoLocal(debut), fin: isoLocal(fin), nom: `${MOIS[debut.getMonth()]} ${debut.getFullYear()}`, court: `${MOIS_COURTS[debut.getMonth()]} ${debut.getFullYear()}` };
 }
 
-// Mes séries toujours diffusées : prochain épisode annoncé (gardé en mémoire le temps de la session)
-async function prochainsEpisodes() {
-  if (S.prochains) return S.prochains;
-  const suivies = S.items.filter(i => i.type === 'tv' && !i.annee_fin && i.statut !== 'abandonne');
+// Saison plus récente que la dernière cochée, sur une série vue : bandeau « Saison N » sur l'affiche (page Sorties)
+function bandeauSaison(x) {
+  const i = trouver('tv', x.tmdb_id);
+  if (!i || !['vu', 'a_jour'].includes(i.statut) || !(i.saisons_vues || []).length) return '';
+  return x.num_saison > Math.max(...i.saisons_vues) ? `Saison ${x.num_saison}` : '';
+}
+
+// Mes séries : prochain épisode annoncé (gardé en mémoire le temps de la session).
+// terminees = true : seulement les séries vues notées « terminées » (elles peuvent revenir), cherchées après l'affichage.
+async function prochainsEpisodes(terminees = false) {
+  const cle = terminees ? 'prochainsTerminees' : 'prochains';
+  if (S[cle]) return S[cle];
+  const suivies = S.items.filter(i => i.type === 'tv' && (terminees ? i.annee_fin && ['vu', 'a_jour'].includes(i.statut) : !i.annee_fin && i.statut !== 'abandonne'));
   const res = [], file = [...suivies];
   const travail = async () => {
     for (let i; (i = file.shift());) {
@@ -425,13 +435,13 @@ async function prochainsEpisodes() {
         const d = await tmdb(`/tv/${i.tmdb_id}`);
         // Dernier épisode sorti + prochain annoncé (le calendrier garde ceux du mois affiché)
         for (const p of [d.last_episode_to_air, d.next_episode_to_air]) {
-          if (p?.air_date) res.push({ ...i, date: p.air_date, info: `S${p.season_number} É${p.episode_number}${p.episode_number === 1 ? ' · nouvelle saison' : ''}` });
+          if (p?.air_date) res.push({ ...i, num_saison: p.season_number, date: p.air_date, info: `S${p.season_number} É${p.episode_number}${p.episode_number === 1 ? ' · nouvelle saison' : ''}` });
         }
       } catch { /* série introuvable : on passe */ }
     }
   };
   await Promise.all(Array.from({ length: 6 }, travail));
-  return (S.prochains = res);
+  return (S[cle] = res);
 }
 
 function calendrier(liste) {
@@ -471,7 +481,7 @@ function vueSorties() {
     try {
       // 3 pages de résultats, les plus populaires
       const pages = async (chemin, params) => (await Promise.all([1, 2, 3].map(page => tmdb(chemin, { ...params, page }).catch(() => ({ results: [] }))))).flatMap(r => r.results);
-      let html = '';
+      let html = '', suite = null;
       if (O.type === 'movie') {
         const films = await pages('/discover/movie', { region: REGION, 'release_date.gte': m.debut, 'release_date.lte': m.fin,
           with_release_type: O.mode === 'cine' ? '2|3' : '4', sort_by: 'popularity.desc' });
@@ -497,16 +507,22 @@ function vueSorties() {
           pages('/discover/tv', { 'first_air_date.gte': m.debut, 'first_air_date.lte': m.fin, sort_by: 'popularity.desc',
             watch_region: REGION, with_watch_monetization_types: 'flatrate|free|ads' }), // seulement les séries visibles en France
         ]);
-        const ce = miennes.filter(x => x.date >= m.debut && x.date <= m.fin);
+        const duMois = xs => xs.filter(x => x.date >= m.debut && x.date <= m.fin).map(x => ({ ...x, bandeau: bandeauSaison(x) }));
         const vus = new Set();
         const nv = nouvelles.filter(s => !vus.has(s.id) && vus.add(s.id) && s.first_air_date && !trouver('tv', s.id))
           .map(s => ({ ...depuisResultat(s, 'tv'), date: s.first_air_date, info: 'Nouvelle série' }));
-        html = `<h2 class="sous-titre">Mes séries <small>${pluriel(ce.length, 'reprise')}</small></h2>
+        const page = ce => `<h2 class="sous-titre">Mes séries <small>${pluriel(ce.length, 'reprise')}</small></h2>
           ${ce.length ? calendrier(ce) : '<p class="discret">Aucune de tes séries ne reprend ce mois-ci.</p>'}
           <h2 class="sous-titre">Nouvelles séries</h2>
           ${nv.length ? calendrier(nv) : '<p class="discret">Aucune nouvelle série trouvée.</p>'}`;
+        html = page(duMois(miennes));
+        suite = async () => {
+          const revenues = duMois(await prochainsEpisodes(true));
+          if (revenues.length && zone()) zone().innerHTML = page([...duMois(miennes), ...revenues]);
+        };
       }
       if (zone()) { zone().innerHTML = html; restaurerDefilement(); }
+      if (suite && zone()) await suite();
     } catch (e) { if (zone()) zone().innerHTML = `<p class="vide">${esc(e.message)}</p>`; }
   })();
 }
